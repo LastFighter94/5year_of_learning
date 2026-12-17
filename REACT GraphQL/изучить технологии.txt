@@ -1,0 +1,27 @@
+- https://www.youtube.com/watch?v=A0CfYSVzAZI (next + nest)
+
+- https://www.youtube.com/watch?v=Egg8jH0Yj14&list=PL6DxKON1uLOHya4bDIynPTCwZHrezUlFs&index=23 - zustand
+
+- https://www.youtube.com/watch?v=ElaIKk8ba5g&list=PL6DxKON1uLOHya4bDIynPTCwZHrezUlFs&index=10 - react base
+
+(tanStack)
+- https://www.youtube.com/watch?v=KkxPtimqaew
+- https://www.youtube.com/watch?v=mg9Kq1YaENI&list=PL6DxKON1uLOHya4bDIynPTCwZHrezUlFs&index=29
+
+И прочие видео
+
+Nest js
+Next js
+TypeScript
+React классовый
+styled components - https://www.youtube.com/watch?v=cNUTCKq-_-Y
+Redux/Zustand/MobX
+
+React compiler - https://react.dev/learn/react-compiler/installation
+
+Базовые упражнения - https://react.dev/learn/updating-arrays-in-state
+
+
+
+Redux базовый - https://www.youtube.com/watch?v=5Qtqzeh5FeM&list=PL6DxKON1uLOHsBCJ_vVuvRsW84VnqmPp6
+Redux продвинутый - https://www.youtube.com/watch?v=Od5H_CiU2vM

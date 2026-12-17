@@ -1,0 +1,18 @@
+  1. Купить домен → в DNS-настройках (у регистратора или в Cloudflare)
+  создать A-запись, указывающую на IP твоего VPS (например api.твойдомен.ru →
+  12.34.56.78).
+  2. Поднять VPS, зайти по SSH, поставить docker + docker compose.
+  3. На сервере поставить nginx (или Caddy — он сам получает SSL, проще чем
+  возиться с certbot) как reverse-proxy на порт твоего приложения, + получить
+  SSL-сертификат (Let's Encrypt).
+  4. Сделать простое приложение (FastAPI/Flask) в новом репо, Dockerfile +
+  docker-compose.yml.
+  5. В GitHub репо → Settings → Secrets and variables → Actions добавить
+  секреты: SERVER_HOST, SERVER_USER, SERVER_SSH_KEY (сгенерировать отдельный
+  ssh-ключ под деплой, публичный закинуть на сервер в
+  ~/.ssh/authorized_keys).
+  6. Написать .github/workflows/deploy.yml — по аналогии с тем, что уже есть
+  в skud-backend (deploy-dev.yml), но проще: без registry, просто SSH на
+  сервер → git pull → docker compose up -d --build.
+  7. Пушишь в main → Actions гоняет деплой → проверяешь
+  https://api.твойдомен.ru.

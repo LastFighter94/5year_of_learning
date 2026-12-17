@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./app:/app          # код монтируется — правишь локально, меняется в контейнере
+    working_dir: /app
+    command: python main.py

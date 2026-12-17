@@ -1,0 +1,1 @@
+Bundle splitting - это lazy loading для bundles

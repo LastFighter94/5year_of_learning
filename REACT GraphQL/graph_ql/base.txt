@@ -1,0 +1,7 @@
+https://www.youtube.com/watch?v=UTItsV_44K4
+
+Пришлось с нуля сделать npx create-react-app my-app
+
+Потом перекинуть код из репы ульи, далее накатить зависимости недостающие Apollo + GraphQl
+
+Все на 18 ноде	

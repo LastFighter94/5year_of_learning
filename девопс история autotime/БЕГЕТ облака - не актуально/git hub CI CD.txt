@@ -1,0 +1,63 @@
+  1. Файл .github/workflows/deploy.yml в репозитории
+  Описывает: "при пуше/мерже в ветку main — выполнить вот эти шаги". GitHub сам запускает его на своих
+  серверах (раннерах) при каждом пуше.
+
+  2. Что делает workflow
+  - Подключается по SSH к твоему серверу (159.194.200.158)
+  - Выполняет там команды: cd /home/yura/apps/skud-sandbox && git pull && docker compose up -d --build
+  - То есть просто автоматизирует то, что мы руками делали через rsync — только теперь код сначала должен быть
+    закоммичен и запушен в main, а сервер сам подтягивает его через git pull (для этого на сервере в папке
+    проекта должен быть настроен git-remote на этот репозиторий — сейчас там просто файлы, без .git, это нужно
+    будет исправить: либо git clone туда заново, либо git init + подключить remote)
+
+  3. Секреты для SSH-доступа
+──В─настройках─репозитория─(Settings─→─Secrets─and─variables─→─Actions)─добавляются:──────────────────────────────────────────────────────────────
+❯ - SERVER_HOST — 159.194.200.158
+──-─SERVER_USER─—─yura────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  -⏵SERVER_SSH_KEY(—hприватныйoключl(лучше отдельныйsdeploy-ключ, не твой личный id_ed25519, чтобы если он~117k uncached · /clear to start fresh
+    утечёт — можно было отозвать без замены личного доступа)
+
+
+
+  4. Сам workflow примерно так
+  on:
+    push:
+      branches: [main]
+
+  jobs:
+    deploy:
+      runs-on: ubuntu-latest
+      steps:
+        - uses: appleboy/ssh-action@v1
+          with:
+            host: ${{ secrets.SERVER_HOST }}
+            username: ${{ secrets.SERVER_USER }}
+            key: ${{ secrets.SERVER_SSH_KEY }}
+            script: |
+              cd /home/yura/apps/skud-sandbox
+              git pull origin main
+              docker compose up -d --build
+
+
+
+  Итог: коммитишь → пушишь в main (или мержишь PR в main) → через минуту-две GitHub Actions сам обновляет
+  прод. Ручной rsync/ssh больше не нужен.
+
+  Хочешь, чтобы настроил?
+
+
+
+
+
+
+
+❯ погоди... .github/workflows/deploy.yml - .github - это корневой рут проекта или что блять?
+
+⏺ .github — это папка в корне репозитория, на одном уровне с backend/, frontend/, docker-compose.yml и т.д. Не сам рут, а специальная служебная
+  директория внутри него.
+
+  Структура репозитория будет такая:
+  skud-backend-sandbox/
+  ├── .github/
+  │   └── workflows/
+  │       └── deploy.yml     ← вот этот файл

@@ -1,0 +1,15 @@
+Lazy loading - подгрузка assets только тогда когда они нужны, а не в раз
+
+Нужно при - скролле, навигации на страницу (например)
+
+Наоборот - eager loading (жадная загрузка)
+
+!!!
+
+Мы можем LAZY LOAD - JS!
+
+05_lazy loading не dynamic import - такой импорт будет включен в общую сборку bundle
+
+Стратегия в том чтобы сделать загрузку более эффективной - переместить те вещи которые не нужны в место когда они будут нужны
+
+ТО ЕСТЬ - dynamic import - import a JS script at "run time" v.s. traditional imports which do it at "build time" 
