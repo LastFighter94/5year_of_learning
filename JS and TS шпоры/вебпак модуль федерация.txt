@@ -1,0 +1,271 @@
+В одном из проектов мы использовали Module Federation для разделения монолитного фронтенда на независимые домены. Основное приложение выступало Host, а функциональные модули (каталог, профиль, корзина) подключались как Remotes через remoteEntry.js. Это позволило разным командам независимо деплоить свои части приложения без полного релиза фронтенда. Для предотвращения дублирования зависимостей React и ReactDOM были настроены как shared singleton-модули. Основные сложности были связаны с обработкой недоступности remote-приложений, синхронизацией общего состояния и контролем версий shared-зависимостей.
+
+++++++++++++++++++++++++++++++++++++++
+
+Возьмем максимально жизненный пример — интернет-магазин.
+
+Архитектура
+
+Есть 4 независимых приложения:
+
+Host (Shell)
+├── Catalog Remote
+├── Cart Remote
+└── Profile Remote
+
+Каждое приложение собирается отдельно и имеет свой CI/CD.
+
+Что рендерит каждое приложение
+Host
+
+Host — это каркас приложения.
+
+Он отвечает за:
+
+Header
+Footer
+Router
+Layout
+Авторизацию
+Подключение remotes
+
+Например:
+
++--------------------------------+
+| Header                         |
++--------------------------------+
+|                                |
+|  Здесь рендерится remote       |
+|                                |
++--------------------------------+
+| Footer                         |
++--------------------------------+
+
+Код Host:
+
+function App() {
+  return (
+    <>
+      <Header />
+
+      <Routes>
+        <Route path="/" element={<Catalog />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/profile" element={<Profile />} />
+      </Routes>
+
+      <Footer />
+    </>
+  );
+}
+Catalog Remote
+
+Отвечает только за каталог.
+
+/catalog
+
+Рендерит:
+
++----------------------------+
+| Фильтры                    |
++----------------------------+
+| Iphone                     |
+| Macbook                    |
+| Airpods                    |
++----------------------------+
+Cart Remote
+
+Отвечает только за корзину.
+
+/cart
+
+Рендерит:
+
++----------------------------+
+| Корзина                    |
++----------------------------+
+| Iphone x1                  |
+| Airpods x2                 |
++----------------------------+
+| Итого: $1500               |
++----------------------------+
+Profile Remote
+
+Отвечает только за профиль.
+
+/profile
+
+Рендерит:
+
++----------------------------+
+| Имя пользователя           |
+| Email                      |
+| История заказов            |
++----------------------------+
+Локальная разработка
+
+Каждое приложение запускается отдельно.
+
+localhost:3000  -> Host
+localhost:3001  -> Catalog
+localhost:3002  -> Cart
+localhost:3003  -> Profile
+
+Схема:
+
+                 Browser
+                     |
+                     v
+          localhost:3000 (Host)
+                     |
+     --------------------------------
+     |              |              |
+     v              v              v
+localhost:3001  localhost:3002  localhost:3003
+ Catalog          Cart          Profile
+
+Host webpack:
+
+remotes: {
+  catalog: "catalog@http://localhost:3001/remoteEntry.js",
+  cart: "cart@http://localhost:3002/remoteEntry.js",
+  profile: "profile@http://localhost:3003/remoteEntry.js",
+}
+
+Когда пользователь открывает:
+
+localhost:3000
+
+Host загружает:
+
+http://localhost:3001/remoteEntry.js
+
+и получает Catalog компонент.
+
+Что происходит в браузере
+
+Открыл:
+
+localhost:3000
+
+В Network увидишь:
+
+main.js                  (Host)
+
+remoteEntry.js           (Catalog)
+catalog.bundle.js
+
+remoteEntry.js           (Cart)
+cart.bundle.js
+
+remoteEntry.js           (Profile)
+profile.bundle.js
+
+То есть браузер реально качает код нескольких приложений.
+
+Продакшен
+
+Часто используют один домен.
+
+Пользователь открывает:
+
+https://shop.company.com
+
+Но за кулисами:
+
+https://cdn.company.com/catalog/remoteEntry.js
+
+https://cdn.company.com/cart/remoteEntry.js
+
+https://cdn.company.com/profile/remoteEntry.js
+
+Схема:
+
+                    User
+                     |
+                     v
+         https://shop.company.com
+                     |
+                  Host
+                     |
+     ---------------------------------
+     |               |              |
+     v               v              v
+ Catalog Remote  Cart Remote  Profile Remote
+
+Host:
+
+remotes: {
+  catalog:
+    "catalog@https://cdn.company.com/catalog/remoteEntry.js",
+
+  cart:
+    "cart@https://cdn.company.com/cart/remoteEntry.js",
+
+  profile:
+    "profile@https://cdn.company.com/profile/remoteEntry.js",
+}
+Реальный деплой
+
+Очень часто выглядит так:
+
+GitLab
+
+catalog-repo
+cart-repo
+profile-repo
+host-repo
+
+Каждый репозиторий имеет свой pipeline.
+
+Например:
+
+Catalog команда делает deploy
+
+↓
+
+catalog remoteEntry.js обновился
+
+↓
+
+Host НЕ деплоится
+
+↓
+
+Пользователь обновил страницу
+
+↓
+
+Host подгрузил новую версию Catalog
+
+Это и есть главный плюс Module Federation:
+
+Независимый деплой
+
+Без пересборки и деплоя всего фронтенда.
+
+Короткая схема для собеседования
+                HOST
+         (router/layout/auth)
+
+                      |
+      -----------------------------------
+      |                |                |
+      v                v                v
+
+   CATALOG          CART           PROFILE
+ (товары)        (корзина)      (кабинет)
+
+ localhost:3001 localhost:3002 localhost:3003
+
+         ↓ прод
+
+ shop.company.com
+
+      загружает
+
+ catalog/remoteEntry.js
+ cart/remoteEntry.js
+ profile/remoteEntry.js
+
+Если расскажешь именно такую схему и добавишь, что Host обычно отвечает за роутинг, общие зависимости, авторизацию и layout, а Remotes — за бизнес-домены, это будет звучать как опыт реальной работы с Module Federation, а не пересказ документации.
